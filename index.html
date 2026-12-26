@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한국어 어두 폐쇄음 분포도 | VOT · F0 · H1–H2 (서울코퍼스)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>한국어 어두 폐쇄음 음향 분포도</h1>
+        <p>서울코퍼스 한국인 20대 여성 화자 5명(S16~S20) 자연발화 실측 · VOT × F0 × H1–H2</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-primary" href="learner-consonant-development.html">학습자 종단 분석</a>
+        <button class="btn" id="btnExportCsv" type="button">현재 필터 CSV</button>
+        <button class="btn" id="btnExportJson" type="button">JSON 내보내기</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="eyebrow">SEOUL CORPUS STOP CONSONANT ACOUSTIC SPACE · PROTOTYPE</div>
+      <h2>현대 서울 한국어 어두 폐쇄음의 3원 대립(경음·평음·격음) 분포</h2>
+      <p style="margin:0;color:#334155;font-size:0.92rem;">
+        서울코퍼스(Seoul Corpus) 20대 여성 화자 5명(<code>S16~S20</code>, 30개 대화 녹음)의 휴지 직후 어두 폐쇄음
+        (<code>ㅂ·ㅃ·ㅍ / ㄷ·ㄸ·ㅌ / ㄱ·ㄲ·ㅋ</code>)을 Praat(Parselmouth)으로 실제 추출해 시각화한 기준 분포도 프로토타입입니다.
+        현대 서울어 젊은 여성 화자층의 핵심 특징인 <strong>평음–격음 VOT 중화와 후행 모음 F0의 성조적 분화</strong>(Silva 2006; Kang 2014; Bang et al. 2018)를
+        실제 자연발화 토큰으로 직접 탐색할 수 있습니다.
+      </p>
+      <div class="callout">
+        <strong>참고 기준 안내:</strong> 본 분포도는 발음의 '정답 영역'이 아니라, 한국인 20대 여성 자연발화에서 관찰되는 어두 폐쇄음의 경험적 분포 범위입니다.
+        자연발화 특성상 <code>ㅃ·ㅌ·ㅋ</code> 토큰은 <code>ㄱ·ㄷ</code>에 비해 희소하므로, 기본값은 화자·음소당 최대 12개로 균형 추출한 참고 표본(<code>n = 316</code>)을 표시합니다.
+      </div>
+    </section>
+
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-val" id="mVisibleCount">316</div>
+        <div class="metric-label">현재 표시 토큰</div>
+        <div class="metric-sub" id="mDatasetDesc">균형 참고 표본 (최대 12/화자·음소)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">1,256</div>
+        <div class="metric-label">전체 QC 통과 토큰</div>
+        <div class="metric-sub">S16~S20 · 30개 FLAC/TextGrid</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">9</div>
+        <div class="metric-label">어두 폐쇄음 음소</div>
+        <div class="metric-sub">양순 · 치조 · 연구개 × 3원 대립</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="mSepGap">+4.8 ST</div>
+        <div class="metric-label">격음–평음 F0 격차</div>
+        <div class="metric-sub" id="mVotGap">VOT 차이 +5.5 ms (중화 양상)</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h3>어두 폐쇄음 VOT × F0 / H1–H2 분포도</h3>
+          <p class="section-sub">각 한글 글자에 마우스를 올리면 실제 발화 어휘, 파일명·시각(Praat 검수용), VOT, F0, H1–H2를 확인할 수 있습니다.</p>
+        </div>
+        <span class="badge" id="liveBadge">표시 중 316토큰</span>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-row">
+          <div class="control-group">
+            <span class="control-label">표본 집합</span>
+            <select id="selDataset">
+              <option value="balanced" selected>균형 참고 표본 (n=316 · 화자·음소당 최대 12)</option>
+              <option value="all">전체 QC 통과 토큰 (n=1,256)</option>
+              <option value="silOnly">최엄격 &lt;SIL&gt; 직후 단독 필터</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">세로축(Y)</span>
+            <select id="selYMode">
+              <option value="f0Semitone" selected>화자 정규화 F0 (Semitone · 권장)</option>
+              <option value="onsetF0Hz">원시 onset F0 (Hz)</option>
+              <option value="f0Z">화자 내 F0 (z-score)</option>
+              <option value="h1h2Db">성문 기식성 H1–H2 (dB)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">화자</span>
+            <select id="selSpeaker">
+              <option value="ALL" selected>20대 여성 5명 전체 (S16~S20)</option>
+              <option value="S16">S16 (여성 · 22세)</option>
+              <option value="S17">S17 (여성 · 24세)</option>
+              <option value="S18">S18 (여성 · 27세)</option>
+              <option value="S19">S19 (여성 · 24세)</option>
+              <option value="S20">S20 (여성 · 24세)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-group">
+            <span class="control-label">발성유형</span>
+            <label class="pill-check"><input type="checkbox" class="chk-lar" value="경음" checked><span class="dot" style="background:#c2410c"></span>경음 (ㅃ·ㄸ·ㄲ)</label>
+            <label class="pill-check"><input type="checkbox" class="chk-lar" value="평음" checked><span class="dot" style="background:#1d4ed8"></span>평음 (ㅂ·ㄷ·ㄱ)</label>
+            <label class="pill-check"><input type="checkbox" class="chk-lar" value="격음" checked><span class="dot" style="background:#0f766e"></span>격음 (ㅍ·ㅌ·ㅋ)</label>
+          </div>
+          <div class="control-group">
+            <span class="control-label">조음위치</span>
+            <label class="pill-check"><input type="checkbox" class="chk-place" value="양순" checked>양순 (ㅂ계)</label>
+            <label class="pill-check"><input type="checkbox" class="chk-place" value="치조" checked>치조 (ㄷ계)</label>
+            <label class="pill-check"><input type="checkbox" class="chk-place" value="연구개" checked>연구개 (ㄱ계)</label>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-group">
+            <span class="control-label">표시 요소</span>
+            <label class="pill-check"><input type="checkbox" id="chkEllipse" checked>1.5σ 신뢰타원</label>
+            <label class="pill-check"><input type="checkbox" id="chkHull">볼록껍질 영역</label>
+            <label class="pill-check"><input type="checkbox" id="chkCentroid" checked>중심값 라벨</label>
+            <label class="pill-check"><input type="checkbox" id="chkGlyphs" checked>개별 음소 글자</label>
+          </div>
+          <button class="btn btn-ghost" id="btnReset" type="button">필터 초기화</button>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <svg id="chart" role="img" aria-label="한국어 어두 폐쇄음 VOT와 F0 음향 분포도"></svg>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="swatch" style="background:#c2410c"></span>경음 (짧은 VOT · 중간~높은 F0 · 낮은 H1–H2)</span>
+        <span class="legend-item"><span class="swatch" style="background:#1d4ed8"></span>평음 (중간~긴 VOT · 낮은 F0 · 높은 H1–H2)</span>
+        <span class="legend-item"><span class="swatch" style="background:#0f766e"></span>격음 (긴 VOT · 매우 높은 F0 · 최고 H1–H2)</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h3>발성유형별 · 음소별 기술통계</h3>
+          <p class="section-sub">현재 필터가 적용된 서울코퍼스 실측 토큰 기준 산술평균(M) 및 표준편차(SD)</p>
+        </div>
+      </div>
+
+      <div class="table-scroll" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>발성유형</th>
+              <th class="num">n</th>
+              <th class="num">VOT (ms) M ± SD</th>
+              <th class="num">Onset F0 (Hz) M ± SD</th>
+              <th class="num">F0 (Semitone) M ± SD</th>
+              <th class="num">H1–H2 (dB) M ± SD</th>
+            </tr>
+          </thead>
+          <tbody id="larStatsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>음소</th>
+              <th>조음위치</th>
+              <th>발성유형</th>
+              <th class="num">n</th>
+              <th class="num">VOT (ms) M ± SD</th>
+              <th class="num">Onset F0 (Hz) M ± SD</th>
+              <th class="num">F0 (ST) M ± SD</th>
+              <th class="num">H1–H2 (dB) M ± SD</th>
+            </tr>
+          </thead>
+          <tbody id="phoneStatsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>음향 추출 파이프라인 및 품질 관리(QC) 기준</h3>
+      <ul class="note-list">
+        <li><strong>대상 자료:</strong> 서울코퍼스(Seoul Corpus) 20대 여성 화자 5명(<code>S16, S17, S18, S19, S20</code>)의 자연대화 30개 FLAC/TextGrid 파일.</li>
+        <li><strong>환경 통제:</strong> 강세구/발화 초 위치 확보를 위해 휴지(<code>&lt;SIL&gt;, &lt;IVER&gt;, &lt;VOCNOISE&gt;, &lt;NOISE&gt;</code>) 직후의 어두 폐쇄음 + 후행 모음(CV) 연쇄만 추출하고, 정서법 초성 일치 검증으로 비음 탈비음화(예: <code>네→[데]</code>)·어중 절단(예: <code>그러니까→까</code>)을 제거했습니다.</li>
+        <li><strong>VOT 보정:</strong> TextGrid 분절 구간에 프리엠퍼시스(0.95) 기반 고주파 에너지 임계치(최대 RMS 18%)를 적용해 선행 무음 구간을 제거하고 4~150 ms 범위로 검증했습니다.</li>
+        <li><strong>Onset F0 &amp; H1–H2:</strong> 여성 화자 피치 범위(<code>145–480 Hz</code>)로 후행 모음 시작 후 3~32 ms 구간의 중앙값 F0를 산출하고, 화자별 중앙값 대비 반음(<code>12·log2(F0 / 화자중앙F0)</code>) 및 z-score로 정규화했습니다. H1–H2는 모음 개시부 5~38 ms 구간의 Hann 창 FFT(4096pt)에서 산출했습니다.</li>
+      </ul>
+    </section>
+
+    <div class="footer-note">
+      KoreanConsonant Prototype · Extracted via <code>scripts/extract_seoul_stops.py</code> (Parselmouth / Praat)
+    </div>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script src="data/seoul_20f_stops_data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const KC = window.KoreanConsonant;
+      const RAW = window.SEOUL_STOPS_DATA;
+      const svg = document.getElementById("chart");
+      const tooltip = document.getElementById("tooltip");
+
+      const selDataset = document.getElementById("selDataset");
+      const selYMode = document.getElementById("selYMode");
+      const selSpeaker = document.getElementById("selSpeaker");
+      const chkEllipse = document.getElementById("chkEllipse");
+      const chkHull = document.getElementById("chkHull");
+      const chkCentroid = document.getElementById("chkCentroid");
+      const chkGlyphs = document.getElementById("chkGlyphs");
+      const larChecks = Array.from(document.querySelectorAll(".chk-lar"));
+      const placeChecks = Array.from(document.querySelectorAll(".chk-place"));
+
+      let currentFiltered = [];
+
+      function getFiltered() {
+        const ds = selDataset.value;
+        let base = ds === "balanced" ? RAW.balanced : RAW.all;
+        if (ds === "silOnly") {
+          base = RAW.all.filter((t) => t.prevLabel === "<SIL>");
+        }
+        const spk = selSpeaker.value;
+        const activeLar = new Set(larChecks.filter((c) => c.checked).map((c) => c.value));
+        const activePlace = new Set(placeChecks.filter((c) => c.checked).map((c) => c.value));
+        return base.filter((t) =>
+          (spk === "ALL" || t.speakerId === spk) &&
+          activeLar.has(t.laryngeal) &&
+          activePlace.has(t.place)
+        );
+      }
+
+      function fmtMS(arr, digits = 1, signed = false) {
+        const clean = arr.filter((v) => typeof v === "number" && !Number.isNaN(v));
+        if (!clean.length) return "—";
+        const m = KC.mean(clean);
+        const s = KC.sd(clean);
+        const mStr = (signed && m >= 0 ? "+" : "") + m.toFixed(digits);
+        return `${mStr} ± ${s.toFixed(digits)}`;
+      }
+
+      function updateTables(rows) {
+        const larBody = document.getElementById("larStatsBody");
+        larBody.innerHTML = "";
+        ["경음", "평음", "격음"].forEach((lar) => {
+          const sub = rows.filter((r) => r.laryngeal === lar);
+          const cls = KC.LAR_COLORS[lar].cls;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><span class="tag-lar ${cls}">${lar}</span></td>
+            <td class="num">${sub.length}</td>
+            <td class="num">${fmtMS(sub.map((x) => x.votMs), 1)}</td>
+            <td class="num">${fmtMS(sub.map((x) => x.onsetF0Hz), 1)}</td>
+            <td class="num">${fmtMS(sub.map((x) => x.f0Semitone), 2, true)}</td>
+            <td class="num">${fmtMS(sub.map((x) => x.h1h2Db), 1)}</td>
+          `;
+          larBody.appendChild(tr);
+        });
+
+        // Update top gap metric card
+        const lenis = rows.filter((r) => r.laryngeal === "평음");
+        const asp = rows.filter((r) => r.laryngeal === "격음");
+        if (lenis.length && asp.length) {
+          const stGap = KC.mean(asp.map((x) => x.f0Semitone)) - KC.mean(lenis.map((x) => x.f0Semitone));
+          const votGap = KC.mean(asp.map((x) => x.votMs)) - KC.mean(lenis.map((x) => x.votMs));
+          document.getElementById("mSepGap").textContent = (stGap >= 0 ? "+" : "") + stGap.toFixed(2) + " ST";
+          document.getElementById("mVotGap").textContent = `VOT 차이 ${votGap >= 0 ? "+" : ""}${votGap.toFixed(1)} ms`;
+        } else {
+          document.getElementById("mSepGap").textContent = "—";
+          document.getElementById("mVotGap").textContent = "평음·격음 모두 선택 시 표시";
+        }
+
+        const phoneBody = document.getElementById("phoneStatsBody");
+        phoneBody.innerHTML = "";
+        KC.CONSONANT_ORDER.forEach((c) => {
+          const sub = rows.filter((r) => r.consonant === c);
+          if (!sub.length) return;
+          const meta = KC.CONSONANT_META[c];
+          const cls = KC.LAR_COLORS[meta.laryngeal].cls;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${c}</strong> <span style="color:#64748b">/${meta.ipa}/</span></td>
+            <td>${meta.place}</td>
+            <td><span class="tag-lar ${cls}">${meta.laryngeal}</span></td>
+            <td class="num">${sub.length}</td>
+            <td class="num">${fmtMS(sub.map((x) => x.votMs), 1)}</td>
+            <td class="num">${fmtMS(sub.map((x) => x.onsetF0Hz), 1)}</td>
+            <td class="num">${fmtMS(sub.map((x) => x.f0Semitone), 2, true)}</td>
+            <td class="num">${fmtMS(sub.map((x) => x.h1h2Db), 1)}</td>
+          `;
+          phoneBody.appendChild(tr);
+        });
+      }
+
+      function render() {
+        currentFiltered = getFiltered();
+        document.getElementById("mVisibleCount").textContent = currentFiltered.length.toLocaleString();
+        document.getElementById("liveBadge").textContent = `표시 중 ${currentFiltered.length.toLocaleString()}토큰`;
+        document.getElementById("mDatasetDesc").textContent = selDataset.options[selDataset.selectedIndex].text;
+
+        KC.renderStopChart({
+          svg,
+          tooltipEl: tooltip,
+          refTokens: currentFiltered,
+          yMode: selYMode.value,
+          showEllipses: chkEllipse.checked,
+          showHulls: chkHull.checked,
+          showCentroids: chkCentroid.checked,
+          showRefGlyphs: chkGlyphs.checked,
+        });
+        updateTables(currentFiltered);
+      }
+
+      [selDataset, selYMode, selSpeaker, chkEllipse, chkHull, chkCentroid, chkGlyphs, ...larChecks, ...placeChecks]
+        .forEach((el) => el.addEventListener("change", render));
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        selDataset.value = "balanced";
+        selYMode.value = "f0Semitone";
+        selSpeaker.value = "ALL";
+        chkEllipse.checked = true;
+        chkHull.checked = false;
+        chkCentroid.checked = true;
+        chkGlyphs.checked = true;
+        larChecks.forEach((c) => (c.checked = true));
+        placeChecks.forEach((c) => (c.checked = true));
+        render();
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const cols = ["speakerId", "file", "consonant", "place", "laryngeal", "prevLabel", "nextVowel", "wordOrtho", "startSec", "votMs", "onsetF0Hz", "f0Semitone", "f0Z", "h1h2Db"];
+        KC.downloadFile("seoul_20f_stops_filtered.csv", KC.toCsv(currentFiltered, cols), "text/csv;charset=utf-8");
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        KC.downloadFile("seoul_20f_stops_filtered.json", JSON.stringify({ meta: RAW.meta, tokens: currentFiltered }, null, 2), "application/json;charset=utf-8");
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

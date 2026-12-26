@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>학습자 어두 폐쇄음 종단 분석 | VOT · F0</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>학습자 어두 폐쇄음 종단 분석</h1>
+        <p>서울코퍼스 한국인 여성 20대 5명(S16~S20) 분포 기준 · VOT × F0 시각화</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn" href="index.html">기준 분포도</a>
+        <button class="btn" id="btnLoadDemo" type="button">시연용 가상 예시</button>
+        <button class="btn btn-primary" id="btnExportJson" type="button">JSON 내보내기</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="eyebrow">LONGITUDINAL STOP PRODUCTION · PROTOTYPE</div>
+      <h2>두 학습자의 초기·후기 어두 폐쇄음(3원 대립) 산출 변화를 기록합니다.</h2>
+      <p style="margin:0;color:#334155;font-size:0.92rem;">
+        서울코퍼스 한국인 20대 여성 화자 5명(<code>S16~S20</code>)의 자연발화 어두 폐쇄음 균형 분포(<code>n = 316</code>) 위에
+        학습자 2명의 초기·후기(6개월 간격) 수동 검수 토큰을 중첩하여, <strong>VOT와 후행 모음 F0의 3원 분화 과정</strong>을 시각적으로 기록합니다.
+      </p>
+      <div class="callout">
+        <strong>방법론 주의사항:</strong> 한국인 여성 20대 분포는 '정답 영역'이 아닌 임시 참고 기준입니다.
+        자음은 모음과 달리 <strong>어두(강세구 초)</strong>와 <strong>어중(유성음화)</strong>의 음향 특성이 완전히 다르므로,
+        학습자 입력 시 <strong>어두 위치의 폐쇄음 + 모음</strong>만 동일한 기준(화자 중앙 F0 대비 Semitone 정규화 권장)으로 측정해 입력하세요.
+        검수되지 않았거나 잡음이 심한 토큰은 임의로 채우지 말고 비워 두세요.
+      </div>
+    </section>
+
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-val">316</div>
+        <div class="metric-label">한국인 20대 기준 토큰</div>
+        <div class="metric-sub">서울코퍼스 S16~S20 (균형 표본)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="mLearnerEntered">0 / 180</div>
+        <div class="metric-label">학습자 입력 토큰</div>
+        <div class="metric-sub">목표: 2명 × 2시기 × 9음소 × 5회</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">9</div>
+        <div class="metric-label">분석 어두 폐쇄음</div>
+        <div class="metric-sub">ㅃ·ㅂ·ㅍ / ㄸ·ㄷ·ㅌ / ㄲ·ㄱ·ㅋ</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">6개월</div>
+        <div class="metric-label">시기별 간격</div>
+        <div class="metric-sub">초기 → 후기 종단 비교</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h3>VOT · F0 어두 폐쇄음 종단 분포</h3>
+          <p class="section-sub">배경 타원(1.5σ)은 서울코퍼스 20대 여성 5명 기준이며, 원형 테두리 글자가 학습자 토큰입니다.</p>
+        </div>
+        <span class="badge" id="badgeLearnerShown">현재 표시된 학습자 토큰 0개</span>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-row">
+          <div class="control-group">
+            <span class="control-label">학습자</span>
+            <select id="fLearner">
+              <option value="ALL">두 학습자 전체</option>
+              <option value="학습자 1">학습자 1</option>
+              <option value="학습자 2">학습자 2</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">세로축(Y)</span>
+            <select id="fYMode">
+              <option value="f0Semitone" selected>화자 정규화 F0 (Semitone · 권장)</option>
+              <option value="onsetF0Hz">원시 onset F0 (Hz)</option>
+              <option value="h1h2Db">성문 특성 H1–H2 (dB)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">시기</span>
+            <label class="pill-check"><input type="checkbox" class="f-phase" value="초기" checked>초기</label>
+            <label class="pill-check"><input type="checkbox" class="f-phase" value="후기" checked>후기</label>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-group">
+            <span class="control-label">발성유형</span>
+            <label class="pill-check"><input type="checkbox" class="f-lar" value="경음" checked><span class="dot" style="background:#c2410c"></span>경음</label>
+            <label class="pill-check"><input type="checkbox" class="f-lar" value="평음" checked><span class="dot" style="background:#1d4ed8"></span>평음</label>
+            <label class="pill-check"><input type="checkbox" class="f-lar" value="격음" checked><span class="dot" style="background:#0f766e"></span>격음</label>
+          </div>
+          <div class="control-group">
+            <span class="control-label">조음위치</span>
+            <label class="pill-check"><input type="checkbox" class="f-place" value="양순" checked>양순</label>
+            <label class="pill-check"><input type="checkbox" class="f-place" value="치조" checked>치조</label>
+            <label class="pill-check"><input type="checkbox" class="f-place" value="연구개" checked>연구개</label>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-group">
+            <span class="control-label">표시 옵션</span>
+            <label class="pill-check"><input type="checkbox" id="chkRefEllipse" checked>여성 기준 타원(1.5σ)</label>
+            <label class="pill-check"><input type="checkbox" id="chkRefGlyphs">여성 기준 글자 표시</label>
+            <label class="pill-check"><input type="checkbox" id="chkTraj" checked>초기→후기 이동 화살표</label>
+          </div>
+          <button class="btn btn-ghost" id="btnFilterReset" type="button">필터 초기화</button>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <svg id="chart" role="img" aria-label="한국인 여성 기준과 학습자 어두 폐쇄음 VOT F0 분포도"></svg>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="swatch" style="background:#2563eb"></span>학습자 1 · 초기</span>
+        <span class="legend-item"><span class="swatch" style="background:#0f766e"></span>학습자 1 · 후기</span>
+        <span class="legend-item"><span class="swatch" style="background:#ea580c"></span>학습자 2 · 초기</span>
+        <span class="legend-item"><span class="swatch" style="background:#9333ea"></span>학습자 2 · 후기</span>
+        <span class="legend-item" id="demoNotice" style="display:none;color:#b45309;font-weight:700;">⚠ 현재 시연용 가상 예시 데이터가 표시 중입니다</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h3>학습자 발화 입력</h3>
+          <p class="section-sub">Praat에서 수동 검수한 어두 폐쇄음 측정값을 입력하면 화자 기준 F0 대비 Semitone이 자동 계산됩니다.</p>
+        </div>
+        <span class="badge">연구자 수동 검수 후 입력</span>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-row">
+          <div class="control-group">
+            <span class="control-label">학습자</span>
+            <select id="inLearner">
+              <option value="학습자 1">학습자 1</option>
+              <option value="학습자 2">학습자 2</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">시기</span>
+            <select id="inPhase">
+              <option value="초기">초기</option>
+              <option value="후기">후기</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">폐쇄음</span>
+            <select id="inConsonant">
+              <option value="ㅃ">ㅃ (양순 · 경음)</option>
+              <option value="ㅂ" selected>ㅂ (양순 · 평음)</option>
+              <option value="ㅍ">ㅍ (양순 · 격음)</option>
+              <option value="ㄸ">ㄸ (치조 · 경음)</option>
+              <option value="ㄷ">ㄷ (치조 · 평음)</option>
+              <option value="ㅌ">ㅌ (치조 · 격음)</option>
+              <option value="ㄲ">ㄲ (연구개 · 경음)</option>
+              <option value="ㄱ">ㄱ (연구개 · 평음)</option>
+              <option value="ㅋ">ㅋ (연구개 · 격음)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">기준 F0(Hz)</span>
+            <input type="number" id="inBaseF0" value="220" step="1" min="80" max="400" title="해당 학습자의 모음/발화 중앙 F0 (Semitone 계산 기준)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="input-table">
+          <thead>
+            <tr>
+              <th>반복</th>
+              <th>VOT (ms)</th>
+              <th>후행 Onset F0 (Hz)</th>
+              <th>자동 F0 (ST)</th>
+              <th>H1–H2 (dB, 선택)</th>
+              <th>검수 메모 (어휘·구간)</th>
+            </tr>
+          </thead>
+          <tbody id="entryRows"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn btn-primary" id="btnSave5" type="button">현재 5회 저장</button>
+        <button class="btn" id="btnClear5" type="button">현재 5회 비우기</button>
+        <button class="btn" id="btnCsvTemplate" type="button">CSV 양식</button>
+        <label class="btn" style="cursor:pointer;">CSV 불러오기<input type="file" id="fileCsvIn" accept=".csv" style="display:none" /></label>
+        <button class="btn" id="btnCsvOut" type="button">학습자 CSV 내보내기</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h3>시기별 기술통계</h3>
+          <p class="section-sub">입력된 학습자 토큰 기준 (유의성 검정·정오 판정이 아닌 분포 중심값 및 범위 기술)</p>
+        </div>
+        <button class="btn btn-danger" id="btnDeleteAllLearner" type="button">학습자 입력 전체 삭제</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>학습자</th>
+              <th>시기</th>
+              <th>발성유형</th>
+              <th class="num">n</th>
+              <th class="num">VOT 범위 (ms)</th>
+              <th class="num">중심 VOT (ms)</th>
+              <th class="num">중심 F0 (Hz)</th>
+              <th class="num">중심 F0 (ST)</th>
+            </tr>
+          </thead>
+          <tbody id="learnerStatsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      데이터는 현재 브라우저(<code>localStorage</code>)에 저장되며 JSON·CSV로 언제든 백업할 수 있습니다.
+    </div>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script src="data/seoul_20f_stops_data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const KC = window.KoreanConsonant;
+      const RAW = window.SEOUL_STOPS_DATA;
+      const STORAGE_KEY = "korean_consonant_learner_v1";
+
+      const svg = document.getElementById("chart");
+      const tooltip = document.getElementById("tooltip");
+
+      let learnerTokens = [];
+      let isDemo = false;
+
+      function loadStorage() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) learnerTokens = JSON.parse(saved);
+        } catch (_) { learnerTokens = []; }
+      }
+
+      function saveStorage() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(learnerTokens)); } catch (_) {}
+      }
+
+      function calcST(f0, baseF0) {
+        if (!f0 || !baseF0 || f0 <= 0 || baseF0 <= 0) return null;
+        return Number((12 * Math.log2(f0 / baseF0)).toFixed(2));
+      }
+
+      function buildEntryTable() {
+        const tbody = document.getElementById("entryRows");
+        tbody.innerHTML = "";
+        const learner = document.getElementById("inLearner").value;
+        const phase = document.getElementById("inPhase").value;
+        const cons = document.getElementById("inConsonant").value;
+        const baseF0 = Number(document.getElementById("inBaseF0").value) || 220;
+
+        for (let rep = 1; rep <= 5; rep++) {
+          const existing = learnerTokens.find(
+            (t) => t.learner === learner && t.phase === phase && t.consonant === cons && t.tokenNo === rep
+          );
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${rep}회</td>
+            <td><input type="number" step="0.1" min="0" max="200" class="in-vot" data-rep="${rep}" value="${existing ? existing.votMs : ""}" placeholder="예: 58.2"></td>
+            <td><input type="number" step="0.1" min="80" max="480" class="in-f0" data-rep="${rep}" value="${existing ? existing.onsetF0Hz : ""}" placeholder="예: 215.0"></td>
+            <td class="num st-preview" data-rep="${rep}">${existing ? (existing.f0Semitone >= 0 ? "+" : "") + existing.f0Semitone.toFixed(2) : "—"}</td>
+            <td><input type="number" step="0.1" min="-20" max="30" class="in-h12" data-rep="${rep}" value="${existing && existing.h1h2Db != null ? existing.h1h2Db : ""}" placeholder="선택"></td>
+            <td><input type="text" class="in-note" data-rep="${rep}" value="${existing ? (existing.note || "") : ""}" placeholder="어휘 / 구간(초)"></td>
+          `;
+          tbody.appendChild(tr);
+        }
+
+        tbody.querySelectorAll(".in-f0").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const rep = inp.dataset.rep;
+            const st = calcST(Number(inp.value), Number(document.getElementById("inBaseF0").value) || 220);
+            const cell = tbody.querySelector(`.st-preview[data-rep="${rep}"]`);
+            cell.textContent = st === null ? "—" : (st >= 0 ? "+" : "") + st.toFixed(2);
+          });
+        });
+      }
+
+      function saveCurrent5() {
+        const learner = document.getElementById("inLearner").value;
+        const phase = document.getElementById("inPhase").value;
+        const cons = document.getElementById("inConsonant").value;
+        const meta = KC.CONSONANT_META[cons];
+        const baseF0 = Number(document.getElementById("inBaseF0").value) || 220;
+
+        learnerTokens = learnerTokens.filter(
+          (t) => !(t.learner === learner && t.phase === phase && t.consonant === cons)
+        );
+        isDemo = false;
+
+        for (let rep = 1; rep <= 5; rep++) {
+          const votStr = document.querySelector(`.in-vot[data-rep="${rep}"]`).value.trim();
+          const f0Str = document.querySelector(`.in-f0[data-rep="${rep}"]`).value.trim();
+          const h12Str = document.querySelector(`.in-h12[data-rep="${rep}"]`).value.trim();
+          const note = document.querySelector(`.in-note[data-rep="${rep}"]`).value.trim();
+          if (votStr === "" || f0Str === "") continue;
+          const votMs = Number(votStr);
+          const onsetF0Hz = Number(f0Str);
+          if (Number.isNaN(votMs) || Number.isNaN(onsetF0Hz)) continue;
+          learnerTokens.push({
+            learner,
+            phase,
+            consonant: cons,
+            place: meta.place,
+            laryngeal: meta.laryngeal,
+            tokenNo: rep,
+            votMs,
+            onsetF0Hz,
+            baseF0Hz: baseF0,
+            f0Semitone: calcST(onsetF0Hz, baseF0),
+            h1h2Db: h12Str === "" ? null : Number(h12Str),
+            note,
+          });
+        }
+        saveStorage();
+        renderAll();
+      }
+
+      function loadDemoData() {
+        // Illustrative synthetic trajectory: Slavic L1 2-way voicing -> Korean 3-way VOT/F0 split
+        const demo = [];
+        const spec = [
+          // Learner 1 Initial: lenis & aspirated overlapped in F0, moderate VOT split
+          ["학습자 1", "초기", "ㅃ", 18, 224], ["학습자 1", "초기", "ㄸ", 16, 220], ["학습자 1", "초기", "ㄲ", 24, 228],
+          ["학습자 1", "초기", "ㅂ", 36, 218], ["학습자 1", "초기", "ㄷ", 42, 222], ["학습자 1", "초기", "ㄱ", 48, 226],
+          ["학습자 1", "초기", "ㅍ", 62, 232], ["학습자 1", "초기", "ㅌ", 68, 235], ["학습자 1", "초기", "ㅋ", 74, 238],
+          // Learner 1 Late: clear F0 lowering on lenis & raising on aspirated
+          ["학습자 1", "후기", "ㅃ", 19, 240], ["학습자 1", "후기", "ㄸ", 17, 238], ["학습자 1", "후기", "ㄲ", 26, 244],
+          ["학습자 1", "후기", "ㅂ", 54, 204], ["학습자 1", "후기", "ㄷ", 58, 206], ["학습자 1", "후기", "ㄱ", 64, 208],
+          ["학습자 1", "후기", "ㅍ", 68, 276], ["학습자 1", "후기", "ㅌ", 72, 274], ["학습자 1", "후기", "ㅋ", 80, 282],
+          // Learner 2 Initial: strong VOT reliance, little F0 contrast
+          ["학습자 2", "초기", "ㅃ", 21, 215], ["학습자 2", "초기", "ㄸ", 19, 218], ["학습자 2", "초기", "ㄲ", 28, 220],
+          ["학습자 2", "초기", "ㅂ", 32, 214], ["학습자 2", "초기", "ㄷ", 35, 216], ["학습자 2", "초기", "ㄱ", 42, 219],
+          ["학습자 2", "초기", "ㅍ", 75, 228], ["학습자 2", "초기", "ㅌ", 82, 231], ["학습자 2", "초기", "ㅋ", 88, 234],
+          // Learner 2 Late: partial F0 expansion
+          ["학습자 2", "후기", "ㅃ", 20, 232], ["학습자 2", "후기", "ㄸ", 18, 235], ["학습자 2", "후기", "ㄲ", 27, 236],
+          ["학습자 2", "후기", "ㅂ", 49, 208], ["학습자 2", "후기", "ㄷ", 52, 210], ["학습자 2", "후기", "ㄱ", 60, 212],
+          ["학습자 2", "후기", "ㅍ", 74, 260], ["학습자 2", "후기", "ㅌ", 78, 262], ["학습자 2", "후기", "ㅋ", 85, 268],
+        ];
+        spec.forEach(([learner, phase, c, vot, f0], idx) => {
+          const meta = KC.CONSONANT_META[c];
+          const baseF0 = 220;
+          demo.push({
+            learner, phase, consonant: c, place: meta.place, laryngeal: meta.laryngeal,
+            tokenNo: 1, votMs: vot, onsetF0Hz: f0, baseF0Hz: baseF0,
+            f0Semitone: calcST(f0, baseF0), h1h2Db: meta.laryngeal === "경음" ? 3.5 : (meta.laryngeal === "평음" ? 7.8 : 10.2),
+            note: "시연용 가상 예시 (실측 아님)",
+          });
+        });
+        learnerTokens = demo;
+        isDemo = true;
+        buildEntryTable();
+        renderAll();
+      }
+
+      function renderAll() {
+        const activeL = document.getElementById("fLearner").value;
+        const yMode = document.getElementById("fYMode").value;
+        const phases = new Set(Array.from(document.querySelectorAll(".f-phase:checked")).map((c) => c.value));
+        const lars = new Set(Array.from(document.querySelectorAll(".f-lar:checked")).map((c) => c.value));
+        const places = new Set(Array.from(document.querySelectorAll(".f-place:checked")).map((c) => c.value));
+
+        const refFiltered = RAW.balanced.filter((t) => lars.has(t.laryngeal) && places.has(t.place));
+        const learnerFiltered = learnerTokens.filter((t) =>
+          (activeL === "ALL" || t.learner === activeL) &&
+          phases.has(t.phase) &&
+          lars.has(t.laryngeal) &&
+          places.has(t.place)
+        );
+
+        document.getElementById("mLearnerEntered").textContent = `${learnerTokens.length} / 180`;
+        document.getElementById("badgeLearnerShown").textContent = `현재 표시된 학습자 토큰 ${learnerFiltered.length}개`;
+        document.getElementById("demoNotice").style.display = isDemo ? "inline-flex" : "none";
+
+        KC.renderStopChart({
+          svg,
+          tooltipEl: tooltip,
+          refTokens: refFiltered,
+          learnerTokens: learnerFiltered,
+          yMode,
+          showEllipses: document.getElementById("chkRefEllipse").checked,
+          showHulls: false,
+          showCentroids: true,
+          showRefGlyphs: document.getElementById("chkRefGlyphs").checked,
+          showTrajectories: document.getElementById("chkTraj").checked,
+        });
+
+        // Descriptive stats table
+        const tbody = document.getElementById("learnerStatsBody");
+        tbody.innerHTML = "";
+        const combos = [];
+        ["학습자 1", "학습자 2"].forEach((l) => {
+          ["초기", "후기"].forEach((p) => {
+            ["경음", "평음", "격음"].forEach((lar) => combos.push([l, p, lar]));
+          });
+        });
+        let anyRow = false;
+        combos.forEach(([l, p, lar]) => {
+          const sub = learnerTokens.filter((t) => t.learner === l && t.phase === p && t.laryngeal === lar);
+          if (!sub.length) return;
+          anyRow = true;
+          const vots = sub.map((x) => x.votMs);
+          const f0s = sub.map((x) => x.onsetF0Hz);
+          const sts = sub.map((x) => x.f0Semitone);
+          const cls = KC.LAR_COLORS[lar].cls;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${l}</td>
+            <td>${p}</td>
+            <td><span class="tag-lar ${cls}">${lar}</span></td>
+            <td class="num">${sub.length}</td>
+            <td class="num">${Math.min(...vots).toFixed(1)} ~ ${Math.max(...vots).toFixed(1)}</td>
+            <td class="num">${KC.mean(vots).toFixed(1)}</td>
+            <td class="num">${KC.mean(f0s).toFixed(1)}</td>
+            <td class="num">${KC.mean(sts) >= 0 ? "+" : ""}${KC.mean(sts).toFixed(2)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+        if (!anyRow) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:22px;">아직 입력된 학습자 토큰이 없습니다. 위 입력표에 측정값을 입력하거나 상단의 '시연용 가상 예시'를 눌러보세요.</td></tr>`;
+        }
+      }
+
+      // Wire events
+      ["inLearner", "inPhase", "inConsonant", "inBaseF0"].forEach((id) =>
+        document.getElementById(id).addEventListener("change", buildEntryTable)
+      );
+      ["fLearner", "fYMode", "chkRefEllipse", "chkRefGlyphs", "chkTraj"].forEach((id) =>
+        document.getElementById(id).addEventListener("change", renderAll)
+      );
+      document.querySelectorAll(".f-phase, .f-lar, .f-place").forEach((c) => c.addEventListener("change", renderAll));
+
+      document.getElementById("btnSave5").addEventListener("click", saveCurrent5);
+      document.getElementById("btnClear5").addEventListener("click", () => {
+        document.querySelectorAll("#entryRows input").forEach((i) => (i.value = ""));
+        document.querySelectorAll("#entryRows .st-preview").forEach((c) => (c.textContent = "—"));
+      });
+      document.getElementById("btnLoadDemo").addEventListener("click", loadDemoData);
+      document.getElementById("btnDeleteAllLearner").addEventListener("click", () => {
+        learnerTokens = [];
+        isDemo = false;
+        saveStorage();
+        buildEntryTable();
+        renderAll();
+      });
+
+      document.getElementById("btnFilterReset").addEventListener("click", () => {
+        document.getElementById("fLearner").value = "ALL";
+        document.getElementById("fYMode").value = "f0Semitone";
+        document.querySelectorAll(".f-phase, .f-lar, .f-place").forEach((c) => (c.checked = true));
+        document.getElementById("chkRefEllipse").checked = true;
+        document.getElementById("chkRefGlyphs").checked = false;
+        document.getElementById("chkTraj").checked = true;
+        renderAll();
+      });
+
+      document.getElementById("btnCsvTemplate").addEventListener("click", () => {
+        const cols = ["learner", "phase", "consonant", "tokenNo", "votMs", "onsetF0Hz", "baseF0Hz", "h1h2Db", "note"];
+        const sample = [{ learner: "학습자 1", phase: "초기", consonant: "ㅂ", tokenNo: 1, votMs: 52.4, onsetF0Hz: 212.5, baseF0Hz: 220, h1h2Db: 7.5, note: "바람 12.40s" }];
+        KC.downloadFile("learner_stops_template.csv", KC.toCsv(sample, cols), "text/csv;charset=utf-8");
+      });
+
+      document.getElementById("btnCsvOut").addEventListener("click", () => {
+        const cols = ["learner", "phase", "consonant", "place", "laryngeal", "tokenNo", "votMs", "onsetF0Hz", "baseF0Hz", "f0Semitone", "h1h2Db", "note"];
+        KC.downloadFile("learner_stops_export.csv", KC.toCsv(learnerTokens, cols), "text/csv;charset=utf-8");
+      });
+
+      document.getElementById("fileCsvIn").addEventListener("change", (evt) => {
+        const file = evt.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const rows = KC.parseCsv(String(reader.result));
+          const imported = [];
+          rows.forEach((r) => {
+            const c = r.consonant;
+            const meta = KC.CONSONANT_META[c];
+            if (!meta) return;
+            const votMs = Number(r.votMs);
+            const onsetF0Hz = Number(r.onsetF0Hz);
+            const baseF0Hz = Number(r.baseF0Hz) || 220;
+            if (Number.isNaN(votMs) || Number.isNaN(onsetF0Hz)) return;
+            imported.push({
+              learner: r.learner || "학습자 1",
+              phase: r.phase || "초기",
+              consonant: c,
+              place: meta.place,
+              laryngeal: meta.laryngeal,
+              tokenNo: Number(r.tokenNo) || 1,
+              votMs,
+              onsetF0Hz,
+              baseF0Hz,
+              f0Semitone: calcST(onsetF0Hz, baseF0Hz),
+              h1h2Db: r.h1h2Db !== "" && r.h1h2Db !== undefined ? Number(r.h1h2Db) : null,
+              note: r.note || "",
+            });
+          });
+          learnerTokens = imported;
+          isDemo = false;
+          saveStorage();
+          buildEntryTable();
+          renderAll();
+          evt.target.value = "";
+        };
+        reader.readAsText(file, "utf-8");
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        KC.downloadFile(
+          "korean_consonant_longitudinal.json",
+          JSON.stringify({ referenceMeta: RAW.meta, learnerTokens }, null, 2),
+          "application/json;charset=utf-8"
+        );
+      });
+
+      loadStorage();
+      buildEntryTable();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
